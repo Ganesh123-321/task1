@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="en"> 
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IndiaMART Clone - Professional Frontend</title>
+    <!-- modern css  -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* custom styles */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .im-blue { color: #0076a9; }
+        .bg-im-blue { background-color: #0076a9; }
+        .border-im-blue { border-color: #0076a9; }
+        .bg-im-green { background-color: #00a699; }
+        .hover-bg-im-green:hover { background-color: #008a7d; }
+
+        
+        /* 1. Fade animation */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* for the fade animation  */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        /* for the pulse animatio */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        /* for the bonis animation  */
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        /* for the slide animation */
+        @keyframes slideIn {
+            from { transform: translateX(-100%); }
+            to { transform: translateX(0); }
+        }
+        
+        /* for the shake animation */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+
+        /* when press the button */
+        .animated-button:active {
+            transform: scale(0.97);
+            transition: transform 0.1s ease;
+        }
+        
+        /* card hover effects */
+        .product-card {
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .product-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s;
+        }
+        
+        .product-card:hover::before {
+            left: 100%;
+        }
+        
+        /* spinner loading */
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            border-left-color: #0076a9;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* floating button */
+        .fab {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background-color: #00a699;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 24px;
+            box-shadow: 0 4px 20px rgba(0, 166, 153, 0.5);
+            cursor: pointer;
+            z-index: 1000;
+            animation: bounce 2s infinite;
+        }
+        
+        /* notification badge  */
+        .badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background-color: #ff4444;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            animation: pulse 2s infinite;
+        }
+        
+        /* Progress bar */
+        .progress-bar {
+            height: 4px;
+            background-color: #e0e0e0;
+            border-radius: 2px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+        
+        .progress {
+            height: 100%;
+            background-color: #00a699;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        /* Toast notification */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #333;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 4px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.3s, transform 0.3s;
+        }
+        
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(-20px);
+        }
+        
+        /* Marquee effect for trending products */
+        .marquee {
+            overflow: hidden;
+            white-space: nowrap;
+            box-sizing: border-box;
+        }
+        
+        .marquee-content {
+            display: inline-block;
+            padding-left: 100%;
+            animation: marquee 20s linear infinite;
+        }
+        
+        @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-100%); }
+        }
+
+        /* ===== chatboat styles  ===== */
+        .chatbot-modal {
+            position: fixed;
+            bottom: 100px;
+            right: 30px;
+            width: 370px;
+            max-width: 90vw;
+            height: 500px;
+            max-height: 70vh;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            z-index: 1001;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transform: scale(0);
+            transform-origin: bottom right;
+            transition: transform 0.3s ease-in-out;
+        }
+        .chatbot-modal.show {
+            transform: scale(1);
+        }
+        .chatbot-header {
+            background: #0076a9;
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .chatbot-header-title {
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        .chatbot-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        .chatbot-messages {
+            flex-grow: 1;
+            padding: 15px;
+            overflow-y: auto;
+            background: #f9f9f9;
+        }
+        .chat-bubble {
+            padding: 10px 15px;
+            border-radius: 18px;
+            margin-bottom: 10px;
+            max-width: 80%;
+            line-height: 1.4;
+        }
+        .bot-bubble {
+            background: #e5e7eb;
+            color: #333;
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+        }
+        .user-bubble {
+            background: #0076a9;
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+            margin-left: auto;
+        }
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+        }
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: #aaa;
+            border-radius: 50%;
+            margin: 0 2px;
+            animation: typing-bounce 1s infinite;
+        }
+        .typing-dot:nth-child(2) { animation-delay: 0.15s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.3s; }
+        @keyframes typing-bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+        .chatbot-options-container {
+             padding: 10px 15px;
+             border-top: 1px solid #eee;
+             display: flex;
+             flex-wrap: wrap;
+             gap: 8px;
+        }
+        .option-btn {
+            background: #f0f8ff;
+            border: 1px solid #0076a9;
+            color: #0076a9;
+            padding: 8px 12px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+        .option-btn:hover {
+            background: #e0f0ff;
+        }
+        .chatbot-input-area {
+            padding: 15px;
+            border-top: 1px solid #eee;
+            display: flex;
+        }
+        .chatbot-input {
+            flex-grow: 1;
+            border: 1px solid #ccc;
+            border-radius: 20px 0 0 20px;
+            padding: 10px 15px;
+            outline: none;
+        }
+        .chatbot-send-btn {
+            background: #0076a9;
+            color: white;
+            border: none;
+            padding: 0 20px;
+            border-radius: 0 20px 20px 0;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+        /* for the help form */
+        .chatbot-help-form {
+            padding: 15px;
+            background: #f9f9f9;
+            border-top: 1px solid #eee;
+        }
+
+    </style>
+</head>
+<body class="bg-gray-100">
+
+    <!-- ===== for the header ===== -->
+    <header class="bg-white shadow-md sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-3">
+            <div class="flex justify-between items-center">
+                <!-- 1. Logo -->
+                <div class="flex items-center">
+                    <div class="text-3xl font-bold bg-im-blue text-white px-3 py-1 rounded animate-pulse">
+                        IM
+                    </div>
+                    <div class="hidden md:block text-2xl font-bold im-blue ml-2" style="animation: fadeIn 0.6s ease-out;">
+                        IndiaMART Clone
+                    </div>
+                </div>
+                
+                <!-- search bar center -->
+                <div class="flex-grow mx-4 hidden md:flex">
+                    <input 
+                        type="text" 
+                        placeholder="Enter product / service name" 
+                        class="w-full px-4 py-2 border border-gray-300 rounded-l-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all duration-300"
+                        id="search-input"
+                    >
+                    <button class="bg-im-blue text-white px-6 py-2 rounded-r-md font-semibold hover:bg-blue-700 transition duration-200 flex items-center space-x-2 animated-button" id="search-button">
+                        <!-- add the search icon-->
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                        <span>Search</span>
+                    </button>
+                </div>
+                
+                <!-- user links  -->
+                <div class="flex items-center space-x-4">
+                    <a href="#" class="hidden lg:block text-gray-700 font-medium hover:im-blue transition-colors duration-200 relative">
+                        <i class="fas fa-bell"></i>
+                        <span class="badge">3</span>
+                    </a>
+                    <a href="#" class="hidden lg:block text-gray-700 font-medium hover:im-blue transition-colors duration-200">Login</a>
+                    <a href="#" class="hidden lg:block text-gray-700 font-medium hover:im-blue transition-colors duration-200">Post Requirement</a>
+                    <button class="bg-im-green text-white px-4 py-2 rounded-md font-bold hover-bg-im-green transition duration-200 animated-button">
+                        Post Buy Requirement
+                    </button>
+                    <!-- mobile menu button  -->
+                    <button class="md:hidden text-gray-700" id="mobile-menu-button">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+                    </button>
+                </div>
+            </div>
+            <!-- mobile menu search -->
+            <div class="mt-3 md:hidden" id="mobile-search">
+                <input 
+                    type="text" 
+                    placeholder="Search product / service" 
+                    class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none transition-all duration-300"
+                    id="mobile-search-input"
+                >
+            </div>
+        </div>
+    </header>
+
+    <!-- ===== navigation  ===== -->
+    <nav class="bg-gray-800 text-white hidden md:block" style="animation: slideIn 0.5s ease-out;">
+        <div class="container mx-auto px-4">
+            <ul class="flex space-x-6">
+                <li>
+                    <button class="py-3 px-2 font-semibold flex items-center hover:bg-gray-700 transition-colors duration-200">
+                        All Categories
+                        <svg class="w-4 h-4 ml-1" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"></path></svg>
+                    </button>
+                    
+                </li>
+                <li><a href="#" class="py-3 px-2 block hover:bg-gray-700 transition-colors duration-200">Industrial Plants</a></li>
+                <li><a href="#" class="py-3 px-2 block hover:bg-gray-700 transition-colors duration-200">Electronics</a></li>
+                <li><a href="#" class="py-3 px-2 block hover:bg-gray-700 transition-colors duration-200">Building & Construction</a></li>
+                <li><a href="#" class="py-3 px-2 block hover:bg-gray-700 transition-colors duration-200">Apparel & Garments</a></li>
+                <li><a href="#" class="py-3 px-2 block hover:bg-gray-700 transition-colors duration-200">View All</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- ===== marquee for the trending  ===== -->
+    <div class="bg-im-blue text-white py-2">
+        <div class="marquee">
+            <div class="marquee-content">
+                <span class="mx-4">🔥 Trending: Industrial Machinery |</span>
+                <span class="mx-4">🔥 Trending: Pharmaceutical Drugs |</span>
+                <span class="mx-4">🔥 Trending: Solar Panels |</span>
+                <span class="mx-4">🔥 Trending: Mens T-Shirts |</span>
+                <span class="mx-4">🔥 Trending: Red Bricks |</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== main content ===== -->
+    <main class="container mx-auto px-4 py-8">
+        
+        <h1 class="text-2xl font-bold text-gray-800 mb-6" style="animation: fadeIn 0.6s ease-out;">
+            Explore Popular Categories
+        </h1>
+        
+        <!-- product grid -->
+        <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-5">
+            
+            <!-- Card 1 -->
+            <div class="product-card bg-white rounded-lg shadow-md overflow-hidden transition-all duration-300 ease-in-out hover:shadow-xl hover:-translate-y-2" style="animation: fadeInUp 0.5s ease-out;">
+                <div class="relative">
+                    <img src="images/image1.jpg" alt="Product Image" class="w-full h-32 object-cover">
+                    <div class="absolute top-2 right-2 bg-red-500 text-white text-xs px-2 py-1 rounded-full animate-pulse">
+                        HOT
+                    </div>
+                </div>
+                <div class="p-4">
+                    <h3 class="font-bold text-md text-gray-800">Industrial Machinery</h3>
+                    <p class="text-sm text-gray-600 mt-1">Lathe, Milling, CNC</p>
+                    <div class="progress-bar mt-2">
+                        <div class="progress" style="width: 85%"></div>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1">85% orders completed</p>
+                    <button class="price-button mt-4 w-full bg-im-green text-white py-2 rounded-md text-sm font-semibold hover-bg-im-green transition duration-200 animated-button">
+                        Get Best Price
+                    </button>
+                </div>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="product-card bg-white rounded-lg shadow-md overflow-hidden transition-all duration-300 ease-in-out hover:shadow-xl hover:-translate-y-2" style="animation: fadeInUp 0.6s ease-out;">
+                <div class="relative">
+                    <img src="images/image2.jpg" alt="Product Image" class="w-full h-32 object-cover">
+                    <div class="absolute top-2 right-2 bg-green-500 text-white text-xs px-2 py-1 rounded-full">
+                        NEW
+                    </div>
+                </div>
+                <div class="p-4">
+                    <h3 class="font-bold text-md text-gray-800">Pharmaceutical Drugs</h3>
+                    <p class="text-sm text-gray-600 mt-1">Tablets, Syrups, API</p>
+                    <div class="progress-bar mt-2">
+                        <div class="progress" style="width: 70%"></div>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1">70% orders completed</p>
+                    <button class="price-button mt-4 w-full bg-im-green text-white py-2 rounded-md text-sm font-semibold hover-bg-im-green transition duration-200 animated-button">
+                        Get Best Price
+                    </button>
+                </div>
+            </div>
+
+            <!-- Card 3 -->
+            <div class="product-card bg-white rounded-lg shadow-md overflow-hidden transition-all duration-300 ease-in-out hover:shadow-xl hover:-translate-y-2" style="animation: fadeInUp 0.7s ease-out;">
+                <div class="relative">
+                    <img src="images/image3.jpg" alt="Product Image" class="w-full h-32 object-cover">
+                    <div class="absolute top-2 right-2 bg-yellow-500 text-white text-xs px-2 py-1 rounded-full animate-pulse">
+                        SALE
+                    </div>
+                </div>
+                <div class="p-4">
+                    <h3 class="font-bold text-md text-gray-800">Mens T-Shirts</h3>
+                    <p class="text-sm text-gray-600 mt-1">Cotton, Polo, Printed</p>
+                    <div class="progress-bar mt-2">
+                        <div class="progress" style="width: 90%"></div>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1">90% orders completed</p>
+                    <button class="price-button mt-4 w-full bg-im-green text-white py-2 rounded-md text-sm font-semibold hover-bg-im-green transition duration-200 animated-button">
+                        Get Best Price
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Card 4 -->
+            <div class="product-card bg-white rounded-lg shadow-md overflow-hidden transition-all duration-300 ease-in-out hover:shadow-xl hover:-translate-y-2" style="animation: fadeInUp 0.8s ease-out;">
+                <img src="images/image4.avif" alt="Product Image" class="w-full h-32 object-cover">
+                <div class="p-4">
+                    <h3 class="font-bold text-md text-gray-800">Solar Panels</h3>
+                    <p class="text-sm text-gray-600 mt-1">Mono, Poly, 540W</p>
+                    <div class="progress-bar mt-2">
+                        <div class="progress" style="width: 60%"></div>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1">60% orders completed</p>
+                    <button class="price-button mt-4 w-full bg-im-green text-white py-2 rounded-md text-sm font-semibold hover-bg-im-green transition duration-200 animated-button">
+                        Get Best Price
+                    </button>
+                </div>
+            </div>
+
+            <!-- Card 5 -->
+            <div class="product-card bg-white rounded-lg shadow-md overflow-hidden transition-all duration-300 ease-in-out hover:shadow-xl hover:-translate-y-2" style="animation: fadeInUp 0.9s ease-out;">
+                <img src="images/image4.jpg" alt="Product Image" class="w-full h-32 object-cover">
+                <div class="p-4">
+                    <h3 class="font-bold text-md text-gray-800">Red Bricks</h3>
+                    <p class="text-sm text-gray-600 mt-1">Building, Clay, Fly Ash</p>
+                    <div class="progress-bar mt-2">
+                        <div class="progress" style="width: 75%"></div>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1">75% orders completed</p>
+                    <button class="price-button mt-4 w-full bg-im-green text-white py-2 rounded-md text-sm font-semibold hover-bg-im-green transition duration-200 animated-button">
+                        Get Best Price
+                    </button>
+                </div>
+            </div>
+            
+            <!-- add 5 cards  -->
+            <div class="product-card bg-white rounded-lg shadow-md overflow-hidden transition-all duration-300 ease-in-out hover:shadow-xl hover:-translate-y-2" style="animation: fadeInUp 1.0s ease-out;">
+                <img src="images/image5.jpg" alt="Product Image" class="w-full h-32 object-cover">
+                <div class="p-4">
+                    <h3 class="font-bold text-md text-gray-800">Rice</h3>
+                    <p class="text-sm text-gray-600 mt-1">Basmati, Sona Masoori</p>
+                    <div class="progress-bar mt-2">
+                        <div class="progress" style="width: 80%"></div>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1">80% orders completed</p>
+                    <button class="price-button mt-4 w-full bg-im-green text-white py-2 rounded-md text-sm font-semibold hover-bg-im-green transition duration-200 animated-button">
+                        Get Best Price
+                    </button>
+                </div>
+            </div>
+            <div class="product-card bg-white rounded-lg shadow-md overflow-hidden transition-all duration-300 ease-in-out hover:shadow-xl hover:-translate-y-2" style="animation: fadeInUp 1.1s ease-out;">
+                <img src="images/image6.jpg" alt="Product Image" class="w-full h-32 object-cover">
+                <div class="p-4">
+                    <h3 class="font-bold text-md text-gray-800">Spices</h3>
+                    <p class="text-sm text-gray-600 mt-1">Turmeric, Chilli Powder</p>
+                    <div class="progress-bar mt-2">
+                        <div class="progress" style="width: 95%"></div>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1">95% orders completed</p>
+                    <button class="price-button mt-4 w-full bg-im-green text-white py-2 rounded-md text-sm font-semibold hover-bg-im-green transition duration-200 animated-button">
+                        Get Best Price
+                    </button>
+                </div>
+            </div>
+            <div class="product-card bg-white rounded-lg shadow-md overflow-hidden transition-all duration-300 ease-in-out hover:shadow-xl hover:-translate-y-2" style="animation: fadeInUp 1.2s ease-out;">
+                <img src="images/image7.jpg" alt="Product Image" class="w-full h-32 object-cover">
+                <div class="p-4">
+                    <h3 class="font-bold text-md text-gray-800">LED Lights</h3>
+                    <p class="text-sm text-gray-600 mt-1">Bulbs, Street Lights</p>
+                    <div class="progress-bar mt-2">
+                        <div class="progress" style="width: 65%"></div>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1">65% orders completed</p>
+                    <button class="price-button mt-4 w-full bg-im-green text-white py-2 rounded-md text-sm font-semibold hover-bg-im-green transition duration-200 animated-button">
+                        Get Best Price
+                    </button>
+                </div>
+            </div>
+            <div class="product-card bg-white rounded-lg shadow-md overflow-hidden transition-all duration-300 ease-in-out hover:shadow-xl hover:-translate-y-2" style="animation: fadeInUp 1.3s ease-out;">
+                <img src="images/image8.jpg" alt="Product Image" class="w-full h-32 object-cover">
+                <div class="p-4">
+                    <h3 class="font-bold text-md text-gray-800">Wooden Furniture</h3>
+                    <p class="text-sm text-gray-600 mt-1">Chair, Table, Sofa</p>
+                    <div class="progress-bar mt-2">
+                        <div class="progress" style="width: 55%"></div>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1">55% orders completed</p>
+                    <button class="price-button mt-4 w-full bg-im-green text-white py-2 rounded-md text-sm font-semibold hover-bg-im-green transition duration-200 animated-button">
+                        Get Best Price
+                    </button>
+                </div>
+            </div>
+            <div class="product-card bg-white rounded-lg shadow-md overflow-hidden transition-all duration-300 ease-in-out hover:shadow-xl hover:-translate-y-2" style="animation: fadeInUp 1.4s ease-out;">
+                <img src="images/image9.jpg" alt="Product Image" class="w-full h-32 object-cover">
+                <div class="p-4">
+                    <h3 class="font-bold text-md text-gray-800">Water Purifier</h3>
+                    <p class="text-sm text-gray-600 mt-1">RO, UV, Alkaline</p>
+                    <div class="progress-bar mt-2">
+                        <div class="progress" style="width: 88%"></div>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1">88% orders completed</p>
+                    <button class="price-button mt-4 w-full bg-im-green text-white py-2 rounded-md text-sm font-semibold hover-bg-im-green transition duration-200 animated-button">
+                        Get Best Price
+                    </button>
+                </div>
+            </div>
+
+        </div>
+        
+        <!-- load for more  -->
+        <div class="text-center mt-8">
+            <button id="load-more" class="bg-im-blue text-white px-6 py-3 rounded-md font-semibold hover:bg-blue-700 transition duration-200 animated-button">
+                Load More Products
+            </button>
+        </div>
+    </main>
+
+    <!-- ===== for the footer ===== -->
+    <footer class="bg-gray-900 text-gray-400 pt-12 pb-8">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-8">
+                <!-- Column 1 -->
+                <div>
+                    <h5 class="text-white font-bold mb-3">About Us</h5>
+                    <ul>
+                        <li class="mb-2"><a href="#" class="hover:text-white">About IndiaMART</a></li>
+                        <li class="mb-2"><a href="#" class="hover:text-white">Careers</a></li>
+                        <li class="mb-2"><a href="#" class="hover:text-white">Press</a></li>
+                    </ul>
+                </div>
+                <!-- Column 2 -->
+                <div>
+                    <h5 class="text-white font-bold mb-3">For Buyers</h5>
+                    <ul>
+                        <li class="mb-2"><a href="#" class="hover:text-white">Post Requirement</a></li>
+                        <li class="mb-2"><a href="#" class="hover:text-white">Search Suppliers</a></li>
+                        <li class="mb-2"><a href="#" class="hover:text-white">Browse Categories</a></li>
+                    </ul>
+                </div>
+                <!-- Column 3 -->
+                <div>
+                    <h5 class="text-white font-bold mb-3">For Suppliers</h5>
+                    <ul>
+                        <li class="mb-2"><a href="#" class="hover:text-white">Sell on IndiaMART</a></li>
+                        <li class="mb-2"><a href="#" class="hover:text-white">Success Stories</a></li>
+                        <li class="mb-2"><a href="#" class="hover:text-white">Learning Center</a></li>
+                    </ul>
+                </div>
+                <!-- Column 4 -->
+                <div>
+                    <h5 class="text-white font-bold mb-3">Help</h5>
+                    <ul>
+                        <li class="mb-2"><a href="#" class="hover:text-white">Help Center</a></li>
+                        <li class="mb-2"><a href="#" class="hover:text-white">Contact Us</a></li>
+                        <li class="mb-2"><a href="#" class="hover:text-white">Report Bug</a></li>
+                    </ul>
+                </div>
+                <!-- Column 5 -->
+                <div class="col-span-2 md:col-span-4 lg:col-span-1">
+                    <h5 class="text-white font-bold mb-3">Download App</h5>
+                    <img src="https://placehold.co/150x50/FFFFFF/000000?text=Play+Store" alt="Play Store" class="mb-2">
+                    <img src="https://placehold.co/150x50/FFFFFF/000000?text=App+Store" alt="App Store">
+                </div>
+            </div>
+            <hr class="border-gray-700 my-6">
+            <div class="text-center text-sm">
+                <p>&copy; 2025 IndiaMART Clone. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- floating action  -->
+    <div class="fab" id="fab">
+        <i class="fas fa-comments"></i>
+    </div>
+
+    <!-- ===== chatboat model ===== -->
+    <div class="chatbot-modal" id="chatbot-modal">
+        <!-- Header -->
+        <div class="chatbot-header">
+            <span class="chatbot-header-title" id="chatbot-title">IM Chat Assist</span>
+            <button class="chatbot-close" id="chatbot-close">&times;</button>
+        </div>
+        
+        <!-- message window  -->
+        <div class="chatbot-messages" id="chatbot-messages">
+            
+        </div>
+        
+        <div class="chatbot-options-container" id="chatbot-lang-select">
+            <!-- add using the js -->
+        </div>
+
+        <!-- predefined questions  -->
+        <div class="chatbot-options-container hidden" id="chatbot-predefined">
+            <button class="option-btn" data-message="I want to buy a product" id="btn-buy">Buy a Product</button>
+            <button class="option-btn" data-message="How to sell on IndiaMART?" id="btn-sell">Sell on IndiaMART</button>
+            <button class="option-btn" data-message="What is IndiaMART?" id="btn-what-is">What is IndiaMART?</button>
+            <button class="option-btn" data-message="Need help or contact support" id="btn-help">Need Help?</button>
+        </div>
+
+        <!-- help form  -->
+        <form class="chatbot-help-form hidden" id="chatbot-help-form">
+            <div class="space-y-3">
+                <input type="email" id="help-email" placeholder="Your Email" class="w-full p-2 border rounded-md" required>
+                <input type="tel" id="help-phone" placeholder="Your Contact Number" class="w-full p-2 border rounded-md" required>
+                <textarea id="help-description" rows="3" placeholder="Your problem (description)" class="w-full p-2 border rounded-md" required></textarea>
+                <button type="submit" id="help-submit-btn" class="w-full bg-im-green text-white py-2 rounded-md font-semibold animated-button">Send Request</button>
+            </div>
+        </form>
+
+        <!-- user input area -->
+        <div class="chatbot-input-area hidden" id="chatbot-input-area">
+            <input type="text" class="chatbot-input" id="chatbot-input" placeholder="Type your message...">
+            <button class="chatbot-send-btn" id="chatbot-send-btn">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- toast notifiaction  -->
+    <div class="toast" id="toast">
+        <span id="toast-message">This is a toast message</span>
+    </div>
+
+    <!-- ===== pop up model ===== -->
+    <div id="custom-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 flex justify-center items-center hidden">
+        <div class="bg-white p-6 rounded-lg shadow-lg w-11/12 md:w-1/3 transform transition-transform duration-300 scale-95" id="modal-content">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold" id="modal-title">Notice</h3>
+                <button id="close-modal" class="text-gray-500 hover:text-gray-800">&times;</button>
+            </div>
+            <p id="modal-message">This is a dummy message.</p>
+            <button id="modal-ok" class="mt-6 bg-im-blue text-white px-5 py-2 rounded-md w-full font-semibold animated-button">OK</button>
+        </div>
+    </div>
+
+
+    <!-- ===== inside the javascript tag===== -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            
+            const modal = document.getElementById('custom-modal');
+            const modalContent = document.getElementById('modal-content');
+            const closeModalBtn = document.getElementById('close-modal');
+            const modalOkBtn = document.getElementById('modal-ok');
+            const modalTitle = document.getElementById('modal-title');
+            const modalMessage = document.getElementById('modal-message');
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toast-message');
+            const loadMoreBtn = document.getElementById('load-more');
+            const searchInput = document.getElementById('search-input');
+            const mobileSearchInput = document.getElementById('mobile-search-input');
+            const searchButton = document.getElementById('search-button');
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+
+            // --- for the chat boat veriable ---
+            const fab = document.getElementById('fab');
+            const chatbotModal = document.getElementById('chatbot-modal');
+            const chatbotCloseBtn = document.getElementById('chatbot-close');
+            const chatMessages = document.getElementById('chatbot-messages');
+            const chatInput = document.getElementById('chatbot-input');
+            const chatSendBtn = document.getElementById('chatbot-send-btn');
+            const chatLangSelect = document.getElementById('chatbot-lang-select');
+            const chatPredefined = document.getElementById('chatbot-predefined');
+            const chatInputArea = document.getElementById('chatbot-input-area');
+            const chatHelpForm = document.getElementById('chatbot-help-form');
+            const chatHelpSubmitBtn = document.getElementById('help-submit-btn');
+
+            let currentLanguage = 'en'; // Default language
+
+            // --- chatboat transition  ---
+            const translations = {
+                'en': {
+                    title: "IM Chat Assist",
+                    lang_select: "Please select your language:",
+                    welcome: "Hello! Welcome to IM Chat Assist. How can I help you?",
+                    buy: "Buy a Product",
+                    sell: "Sell on IndiaMART",
+                    what_is: "What is IndiaMART?",
+                    need_help: "Need Help?",
+                    input_placeholder: "Type your message...",
+                    form_email: "Your Email",
+                    form_phone: "Your Contact Number",
+                    form_desc: "Your problem (description)",
+                    form_send: "Send Request",
+                    form_success: "Help request sent successfully!",
+                    response_hi: "Hello! How can I assist you? You can choose from the options below.",
+                    response_buy: "Great! Which product do you need? Please tell me the name, and I will suggest good suppliers.",
+                    response_sell: "You can easily sell on IndiaMART. You just need to register on the 'Sell on IndiaMART' page. Need more info?",
+                    response_what_is: "IndiaMART is India's largest B2B (Business-to-Business) marketplace, where buyers and suppliers can meet.",
+                    response_help: "Sure! Please fill out the form below for your issue. Our team will contact you soon.",
+                    response_default: "I didn't understand your question. Please ask a different question or choose an option below."
+                },
+                'hi': {
+                    title: "IM चैट असिस्ट",
+                    lang_select: "कृपया अपनी भाषा चुनें:",
+                    welcome: "नमस्ते! IM चैट असिस्ट में आपका स्वागत है। मैं आपकी क्या मदद कर सकता हूँ?",
+                    buy: "उत्पाद खरीदें",
+                    sell: "IndiaMART पर बेचें",
+                    what_is: "IndiaMART क्या है?",
+                    need_help: "मदद चाहिए?",
+                    input_placeholder: "अपना संदेश लिखें...",
+                    form_email: "आपका ईमेल",
+                    form_phone: "आपका संपर्क नंबर",
+                    form_desc: "आपकी समस्या (विवरण)",
+                    form_send: "अनुरोध भेजें",
+                    form_success: "सहायता अनुरोध सफलतापूर्वक भेजा गया!",
+                    response_hi: "नमस्ते! मैं आपकी कैसे सहायता कर सकता हूँ? आप नीचे दिए गए विकल्पों में से चुन सकते हैं।",
+                    response_buy: "बढ़िया! आपको कौन सा उत्पाद चाहिए? कृपया नाम बताएं, और मैं आपको अच्छे सप्लायरों का सुझाव दूंगा।",
+                    response_sell: "आप IndiaMART पर आसानी से बेच सकते हैं। आपको बस 'Sell on IndiaMART' पेज पर जाकर पंजीकरण करना होगा। और जानकारी चाहिए?",
+                    response_what_is: "IndiaMART भारत का सबसे बड़ा B2B (बिजनेस-टू-बिजनेस) मार्केटप्लेस है, जहाँ खरीदार और सप्लायर एक-दूसरे से मिल सकते हैं।",
+                    response_help: "ज़रूर! कृपया अपनी समस्या के लिए नीचे दिया गया फ़ॉर्म भरें। हमारी टीम आपसे जल्द ही संपर्क करेगी।",
+                    response_default: "मुझे आपका सवाल समझ नहीं आया। कृपया कोई दूसरा सवाल पूछें या नीचे दिए गए विकल्पों में से चुनें।"
+                },
+                'mr': {
+                    title: "IM चॅट असिस्ट",
+                    lang_select: "कृपया तुमची भाषा निवडा:",
+                    welcome: "नमस्कार! IM चॅट असिस्टमध्ये तुमचे स्वागत आहे. मी तुमची काय मदत करू?",
+                    buy: "उत्पादन खरेदी करा",
+                    sell: "IndiaMART वर विक्री करा",
+                    what_is: "IndiaMART काय आहे?",
+                    need_help: "मदत हवी आहे?",
+                    input_placeholder: "तुमचा संदेश टाइप करा...",
+                    form_email: " तुमचा ईमेल",
+                    form_phone: "तुमचा संपर्क क्रमांक",
+                    form_desc: "तुमची समस्या (वर्णन)",
+                    form_send: "अनुरोध पाठवा",
+                    form_success: "मदत विनंती यशस्वीरित्या पाठवली!",
+                    response_hi: "नमस्कार! मी तुमची कशी मदत करू शकतो? तुम्ही खालील पर्यायांमधून निवड करू शकता.",
+                    response_buy: "उत्तम! तुम्हाला कोणते उत्पादन हवे आहे? कृपया नाव सांगा, म्हणजे मी तुम्हाला चांगले पुरवठादार सुचवेन.",
+                    response_sell: "तुम्ही IndiaMART वर सहजपणे विक्री करू शकता. तुम्हाला फक्त 'Sell on IndiaMART' पेजवर जाऊन नोंदणी करावी लागेल. अधिक माहिती हवी आहे का?",
+                    response_what_is: "IndiaMART हे भारताचे सर्वात मोठे B2B (बिझनेस-टू-बिजनेस) मार्केटप्लेस आहे, जिथे खरेदीदार आणि पुरवठादार एकमेकांना भेटू शकतात.",
+                    response_help: "नक्कीच! कृपया तुमच्या समस्येसाठी खाली दिलेला फॉर्म भरा. आमची टीम तुम्हाला लवकरात लवकर संपर्क करेल.",
+                    response_default: "मला तुमचा प्रश्न समजला नाही. कृपया वेगळा प्रश्न विचारा किंवा खालील पर्यायांमधून निवडा."
+                }
+            };
+
+            // --- standard model test english ---
+
+            // functional model view 
+            function showModal(title, message) {
+                modalTitle.textContent = title;
+                modalMessage.textContent = message;
+                modal.classList.remove('hidden');
+                setTimeout(() => {
+                    modalContent.classList.remove('scale-95');
+                    modalContent.classList.add('scale-100');
+                }, 10);
+            }
+
+            // hide the funtional model 
+            function hideModal() {
+                modalContent.classList.remove('scale-100');
+                modalContent.classList.add('scale-95');
+                setTimeout(() => {
+                    modal.classList.add('hidden');
+                }, 300);
+            }
+
+            // function model toast view 
+            function showToast(message) {
+                toastMessage.textContent = message;
+                toast.classList.add('show');
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                }, 3000);
+            }
+
+            // close the buttons for model 
+            closeModalBtn.addEventListener('click', hideModal);
+            modalOkBtn.addEventListener('click', hideModal);
+
+            // fab chat button add event 
+            fab.addEventListener('click', function() {
+                chatbotModal.classList.toggle('show');
+                if (chatbotModal.classList.contains('show')) {
+                    resetChatbot();
+                }
+            });
+
+            //chat boat close button 
+            chatbotCloseBtn.addEventListener('click', function() {
+                chatbotModal.classList.remove('show');
+            });
+
+            // launguage selection click 
+            chatLangSelect.addEventListener('click', function(e) {
+                if (e.target.classList.contains('option-btn')) {
+                    currentLanguage = e.target.getAttribute('data-lang');
+                    
+                    // hide language selection
+                    chatLangSelect.classList.add('hidden');
+                    
+                    // show main chat UI
+                    chatInputArea.classList.remove('hidden');
+                    chatPredefined.classList.remove('hidden');
+
+                    // translate UI elements
+                    updateChatUI(currentLanguage);
+
+                    // add translated welcome message
+                    addMessageToChat(translations[currentLanguage].welcome, 'bot');
+                }
+            });
+
+            // to send the msg 
+            chatSendBtn.addEventListener('click', handleUserMessage);
+
+            // enter key 
+            chatInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    handleUserMessage();
+                }
+            });
+
+            //click for predefine buttons 
+            chatPredefined.addEventListener('click', function(e) {
+                if (e.target.classList.contains('option-btn')) {
+                    const messageKey = e.target.getAttribute('data-message');
+                    // Add user message (using the translated text)
+                    addMessageToChat(e.target.textContent, 'user');
+                    // Process bot response (using the English key)
+                    processBotResponse(messageKey);
+                }
+            });
+
+            // submit the help form 
+            chatHelpForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const email = document.getElementById('help-email').value;
+                const phone = document.getElementById('help-phone').value;
+                
+                if (email && phone) {
+                    chatHelpSubmitBtn.innerHTML = '<div class="spinner !w-5 !h-5 mx-auto"></div>';
+                    chatHelpSubmitBtn.disabled = true;
+
+                    setTimeout(() => {
+                        chatbotModal.classList.remove('show'); 
+                        // Show translated success message
+                        showToast(translations[currentLanguage].form_success); 
+                        chatHelpForm.reset();
+                        chatHelpSubmitBtn.disabled = false;
+                        // Reset button text
+                        chatHelpSubmitBtn.textContent = translations[currentLanguage].form_send;
+                    }, 1500);
+                }
+            });
+
+            // chatboat functions 
+            function handleUserMessage() {
+                const message = chatInput.value.trim();
+                if (message) {
+                    addMessageToChat(message, 'user');
+                    chatInput.value = '';
+                    processBotResponse(message);
+                }
+            }
+
+            //chatboat fumctions 
+            function processBotResponse(message) {
+                const lowerMessage = message.toLowerCase();
+                
+                chatPredefined.classList.add('hidden');
+                showTypingIndicator();
+
+                setTimeout(() => {
+                    hideTypingIndicator();
+                    let responseKey = 'response_default'; // Default response
+
+                    if (lowerMessage.includes("hi") || lowerMessage.includes("hello") || lowerMessage.includes("namaskar")) {
+                        responseKey = 'response_hi';
+                        showPredefinedQuestions();
+                    } 
+                    else if (lowerMessage.includes("buy") || lowerMessage.includes("product") || lowerMessage.includes("kharidi")) {
+                        responseKey = 'response_buy';
+                    } 
+                    else if (lowerMessage.includes("sell") || lowerMessage.includes("vikri")) {
+                        responseKey = 'response_sell';
+                    } 
+                    else if (lowerMessage.includes("what is indiamart") || lowerMessage.includes("kaay aahe")) {
+                        responseKey = 'response_what_is';
+                    }
+                    else if (lowerMessage.includes("help") || lowerMessage.includes("support") || lowerMessage.includes("madat")) {
+                        responseKey = 'response_help';
+                    
+                        chatInputArea.classList.add('hidden');
+                        chatHelpForm.classList.remove('hidden');
+                    } 
+                    else {
+                        responseKey = 'response_default';
+                        showPredefinedQuestions(); 
+                    }
+
+                    addMessageToChat(translations[currentLanguage][responseKey], 'bot');
+
+                }, 1000);
+            }
+
+            //add msg in chat boat 
+            function addMessageToChat(text, sender) {
+                const bubble = document.createElement('div');
+                bubble.classList.add('chat-bubble');
+                bubble.textContent = text;
+
+                if (sender === 'user') {
+                    bubble.classList.add('user-bubble');
+                } else {
+                    bubble.classList.add('bot-bubble');
+                }
+                
+                chatMessages.appendChild(bubble);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+
+            // chat boat function add the intigetor 
+            function showTypingIndicator() {
+                const typingBubble = document.createElement('div');
+                typingBubble.classList.add('chat-bubble', 'bot-bubble', 'typing-indicator');
+                typingBubble.id = 'typing-indicator';
+                typingBubble.innerHTML = `
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                `;
+                chatMessages.appendChild(typingBubble);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+
+            // chat boat add
+            function hideTypingIndicator() {
+                const indicator = document.getElementById('typing-indicator');
+                if (indicator) {
+                    indicator.remove();
+                }
+            }
+
+            // visible predefine functions 
+            function showPredefinedQuestions() {
+                chatPredefined.classList.remove('hidden');
+                chatInputArea.classList.remove('hidden');
+                chatHelpForm.classList.add('hidden');
+            }
+
+            // chat boat functions 
+            function updateChatUI(lang) {
+                document.getElementById('chatbot-title').textContent = translations[lang].title;
+                document.getElementById('btn-buy').textContent = translations[lang].buy;
+                document.getElementById('btn-sell').textContent = translations[lang].sell;
+                document.getElementById('btn-what-is').textContent = translations[lang].what_is;
+                document.getElementById('btn-help').textContent = translations[lang].need_help;
+                document.getElementById('chatbot-input').placeholder = translations[lang].input_placeholder;
+                document.getElementById('help-email').placeholder = translations[lang].form_email;
+                document.getElementById('help-phone').placeholder = translations[lang].form_phone;
+                document.getElementById('help-description').placeholder = translations[lang].form_desc;
+                document.getElementById('help-submit-btn').textContent = translations[lang].form_send;
+            }
+
+            // launguage selection 
+            function showLanguageSelection() {
+                chatMessages.innerHTML = ''; // Clear messages
+                chatLangSelect.innerHTML = ''; // Clear old buttons
+                
+                // Hide main UI
+                chatPredefined.classList.add('hidden');
+                chatInputArea.classList.add('hidden');
+                chatHelpForm.classList.add('hidden');
+
+                // Show lang selection
+                chatLangSelect.classList.remove('hidden');
+                
+                addMessageToChat("Please select your language:", 'bot');
+
+                // Create lang buttons
+                const langButtons = `
+                    <button class="option-btn" data-lang="en">English</button>
+                    <button class="option-btn" data-lang="hi">हिन्दी</button>
+                    <button class="option-btn" data-lang="mr">मराठी</button>
+                `;
+                chatLangSelect.innerHTML = langButtons;
+            }
+            
+            // Chatbot Function
+            function resetChatbot() {
+                currentLanguage = 'en'; // Reset to default
+                showLanguageSelection();
+            }
+
+
+            // --- STANDARD PAGE LOGIC (ENGLISH TEXTS) ---
+
+            // Load More button click event
+            loadMoreBtn.addEventListener('click', function() {
+                loadMoreBtn.innerHTML = '<div class="spinner"></div> Loading...';
+                loadMoreBtn.disabled = true;
+                
+                setTimeout(() => {
+                    showToast('5 more products loaded successfully!');
+                    loadMoreBtn.innerHTML = 'Load More Products';
+                    loadMoreBtn.disabled = false;
+                }, 1500);
+            });
+
+            // Search functionality
+            function performSearch() {
+                let searchValue = searchInput.value || mobileSearchInput.value;
+
+                if (searchValue) {
+                    searchButton.innerHTML = '<div class="spinner"></div>';
+                    
+                    setTimeout(() => {
+                        // CHANGED TO ENGLISH
+                        showModal('Search Result', 'You searched for "' + searchValue + '". This is a demo, so no database is connected.');
+                        searchButton.innerHTML = '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg><span>Search</span>';
+                    }, 1000);
+                } else {
+                    searchInput.style.animation = 'shake 0.5s';
+                    mobileSearchInput.style.animation = 'shake 0.5s';
+                    setTimeout(() => {
+                        searchInput.style.animation = '';
+                        mobileSearchInput.style.animation = '';
+                    }, 500);
+                    
+                    // CHANGED TO ENGLISH
+                    showModal('Error', 'Please enter a product or service name to search.');
+                }
+            }
+
+            searchButton.addEventListener('click', performSearch);
+            searchInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') { performSearch(); }
+            });
+            mobileSearchInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') { performSearch(); }
+            });
+
+            // Mobile menu button
+            mobileMenuButton.addEventListener('click', function() {
+                // CHANGED TO ENGLISH
+                showModal('Mobile Menu', 'This is where the mobile navigation links would appear.');
+            });
+
+            // 'Get Best Price' buttons
+            const priceButtons = document.querySelectorAll('.price-button');
+            
+            priceButtons.forEach(function(button) {
+                button.addEventListener('click', function() {
+                    button.innerHTML = '<div class="spinner !w-5 !h-5 mx-auto"></div> Processing...';
+                    const card = button.closest('.product-card');
+                    const productName = card.querySelector('h3').textContent;
+                    
+                    setTimeout(() => {
+                        // CHANGED TO ENGLISH (and fixed grammar)
+                        showModal('Inquiry Sent', 'Your inquiry for "' + productName + '" has been successfully submitted. (This is a demo)');
+                        button.innerHTML = 'Get Best Price';
+                    }, 1000);
+                });
+            });
+
+            // Progress bar animation on scroll
+            function animateProgressBars() {
+                const progressBars = document.querySelectorAll('.progress');
+                progressBars.forEach(bar => {
+                    const width = bar.style.width;
+                    bar.style.width = '0%';
+                    setTimeout(() => {
+                        bar.style.width = width;
+                    }, 300);
+                });
+            }
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        animateProgressBars();
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.5 });
+            observer.observe(document.querySelector('main'));
+
+            // Card hover animations
+            const cards = document.querySelectorAll('.product-card');
+            cards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-8px) scale(1.02)';
+                });
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0) scale(1)';
+                });
+            });
+
+        });
+    </script>
+
+</body>
+</html>
